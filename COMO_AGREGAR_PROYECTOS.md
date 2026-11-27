@@ -439,3 +439,16 @@ se cambia **a la vez** en el generador y en la guía (los números que escriben 
 
 En Blender, al mover o girar mallas con matrices, aplicar antes la ubicación del objeto
 (`transform_apply(location=True)`); si no, el giro queda corrido.
+
+## 7. App para Android (APK) en Descargas
+
+Si el proyecto usa una app hecha en App Inventor, el APK que genera el docente se puede ofrecer en **⬇ Descargas**.
+Se guarda fuera del repositorio, en `..\Apps\<Proyecto> - App\`, y el `proyecto.json` dice la carpeta y qué versiones
+la reciben (sin `"versiones"`, la reciben todas):
+
+```json
+"app": { "carpeta": "Robot con mando - App", "versiones": ["app"] }
+```
+
+Para cambiar la app, se reemplaza el `.apk` de la carpeta (no hace falta reiniciar). Otra carpeta con `APPS_DIR` en el
+`.env`. Después de agregar `"app"` al `proyecto.json` sí hay que reiniciar el servidor.

@@ -52,6 +52,10 @@ RUTAS.listas = path.resolve(process.env.LISTAS_DIR || path.join(RAIZ, '..', 'Lis
 // herramientas/<proyecto>_stl.py. Está fuera del repositorio; cada proyecto dice su carpeta en "stl" de su proyecto.json.
 RUTAS.stl = path.resolve(process.env.STL_DIR || path.join(RAIZ, '..', 'STL'));
 
+// Carpeta con las apps para Android (.apk) que generó el docente, una subcarpeta por proyecto
+// ("Robot con mando - App"). Está fuera del repositorio; cada proyecto dice su carpeta en "app" de su proyecto.json.
+RUTAS.apps = path.resolve(process.env.APPS_DIR || path.join(RAIZ, '..', 'Apps'));
+
 module.exports = {
   RUTAS,
   PUERTO: parseInt(process.env.PUERTO, 10) || 3000,

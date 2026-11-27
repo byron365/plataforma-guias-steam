@@ -136,6 +136,11 @@ function obtenerProyecto(id) {
     stl: datos.stl && typeof datos.stl.carpeta === 'string'
       ? { carpeta: datos.stl.carpeta, quitar: datos.stl.quitar && typeof datos.stl.quitar === 'object' ? datos.stl.quitar : {} }
       : null,
+    // App para Android en "Descargas": carpeta dentro de ..\Apps y las versiones que la reciben
+    // ({ "carpeta": "Robot con mando - App", "versiones": ["app"] }; sin "versiones", todas)
+    app: datos.app && typeof datos.app.carpeta === 'string'
+      ? { carpeta: datos.app.carpeta, versiones: Array.isArray(datos.app.versiones) ? datos.app.versiones : null }
+      : null,
   };
 }
 

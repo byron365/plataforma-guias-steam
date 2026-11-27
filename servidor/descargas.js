@@ -4,6 +4,7 @@
 //   · La lista de materiales del grupo: el Word que hizo el docente con
 //     herramientas/lista_materiales.py, en PDF si existe (listas_a_pdf.py).
 //   · Las piezas 3D (.stl) de su proyecto, las mismas que imprime el docente.
+//   · La app para Android (.apk) que generó el docente, si su proyecto y su versión tienen una.
 // Cada equipo solo ve lo suyo: su proyecto, su versión y sus guías desbloqueadas.
 // ============================================================
 const fs = require('fs');
@@ -91,6 +92,24 @@ function piezasDelEquipo(sesion, proyecto) {
     .sort((a, b) => a.archivo.localeCompare(b.archivo, 'es'));
 }
 
+// ------------------------------------------------------------
+// App para Android: los .apk de la carpeta del proyecto ("app.carpeta" en su proyecto.json, dentro
+// de ..\Apps). Solo la reciben las versiones de "app.versiones" (el robot: solo "Práctica con app").
+// Una versión vacía es la primera del proyecto, igual que en el resto de la plataforma.
+// ------------------------------------------------------------
+function appsDelEquipo(sesion, proyecto) {
+  const app = proyecto.app;
+  if (!app || !app.carpeta) return [];
+  const version = sesion.version || ((proyecto.versiones || [])[0] || {}).id || '';
+  if (app.versiones && !app.versiones.includes(version)) return [];
+  const carpeta = path.join(RUTAS.apps, path.basename(app.carpeta)); // basename: sin "..\" ni rutas raras
+  if (!fs.existsSync(carpeta)) return [];
+  return fs.readdirSync(carpeta, { withFileTypes: true })
+    .filter((f) => f.isFile() && /\.apk$/i.test(f.name))
+    .map((f) => ({ archivo: f.name, ruta: path.join(carpeta, f.name), bytes: fs.statSync(path.join(carpeta, f.name)).size }))
+    .sort((a, b) => a.archivo.localeCompare(b.archivo, 'es'));
+}
+
 // "puente_orilla_A.stl" → "Orilla A": sin el nombre del proyecto del inicio y con espacios
 function nombreDePieza(archivo) {
   const partes = archivo.replace(/\.stl$/i, '').split('_');
@@ -109,6 +128,19 @@ router.get('/', (req, res) => {
     materiales: lista ? { tipo: lista.pdf ? 'pdf' : 'docx' } : null,
     guias: guiasDescargables(req.sesion, proyecto).map((g) => ({ numero: g.numero, titulo: g.titulo, sabado: g.sabado })),
     piezas: piezasDelEquipo(req.sesion, proyecto).map((p) => ({ archivo: p.archivo, nombre: nombreDePieza(p.archivo), kb: Math.max(1, Math.round(p.bytes / 1024)) })),
+    apps: appsDelEquipo(req.sesion, proyecto).map((a) => ({ archivo: a.archivo, mb: Math.round(a.bytes / 1024 / 1024 * 10) / 10 })),
+  });
+});
+
+router.get('/app/:archivo', (req, res) => {
+  const proyecto = obtenerProyecto(req.sesion.proyecto);
+  // Igual que las piezas: solo un archivo de la lista del equipo
+  const app = proyecto && appsDelEquipo(req.sesion, proyecto).find((a) => a.archivo === req.params.archivo);
+  if (!app) return res.status(404).json({ error: 'No se encontró la app.' });
+  // Tipo de un APK: así el celular ofrece instalarlo al abrirlo
+  res.type('application/vnd.android.package-archive');
+  res.download(app.ruta, app.archivo, (error) => {
+    if (error && !res.headersSent) res.status(404).json({ error: 'No se encontró la app.' });
   });
 });
 
@@ -153,4 +185,4 @@ router.get('/guias/:numero', async (req, res, next) => {
   }
 });
 
-module.exports = { router, listaDeMateriales, nombreDeVersion, piezasDelEquipo };
+module.exports = { router, listaDeMateriales, nombreDeVersion, piezasDelEquipo, appsDelEquipo };
