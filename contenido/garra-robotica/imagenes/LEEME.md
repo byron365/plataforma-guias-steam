@@ -24,7 +24,7 @@ Si una imagen todavía no existe, la plataforma muestra un recuadro gris con la 
 | IMAGEN_4.2.png | plato giratorio montado sobre la base, con la pared de soporte al frente |
 | IMAGEN 4.3.png ✅ | render de la pinza de engranes terminada, señalando engrane motriz y engrane seguidor |
 | IMAGEN_4.4.png | ventana de Preferencias con el complemento Extra Mesh Objects activado *(lista)* |
-| IMAGEN_4.5.png | panel de opciones del engranaje con 12 dientes, radio 10 y ancho 4 *(lista)* |
+| IMAGEN_4.5.png | panel de opciones del engranaje con 12 dientes, radio 10, ancho 2, base 8, dedendum 2 y addendum 1.7 *(rehacer: la que está tiene los valores de antes del 21 de noviembre)* |
 | IMAGEN_5.1.png | brazo montado con base, hombro y codo, señalando cada servo |
 | IMAGEN 5.2.png ✅ | diagrama del circuito completo con los dos rieles, las 4 perillas, los 4 servos y la unión de GND |
 | IMAGEN_6.1.png | pinza montada en el eslabón del codo, señalando engrane motriz, seguidor y tornillo M3 |

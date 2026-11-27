@@ -72,18 +72,20 @@ La pinza tiene dos engranes iguales que giran en sentidos opuestos. El servo mue
 
 [IMAGEN 4.4: ventana de Preferencias con el complemento Extra Mesh Objects activado]
 
-2. **Engrane motriz:** **Shift + A → Malla → Gears → Gear** (los menús de esta extensión salen en inglés). En el panel pequeño de abajo a la izquierda escribe enseguida **Number of Teeth = 12**, **Radius = 10**, **Width = 4**. Revisa que la Posición X sea 0. Llámalo `engrane_motriz`.
+2. **Engrane motriz:** **Shift + A → Malla → Gears → Gear** (los menús de esta extensión salen en inglés). En el panel pequeño de abajo a la izquierda escribe enseguida **Teeth = 12** (dientes), **Radio = 10**, **Ancho = 2**, **Base = 8**, **Dedendum = 2** y **Addendum = 1.7**. Si tu Blender muestra estos nombres en inglés: Number of Teeth, Radius, Width, Base, Dedendum y Addendum. Revisa que la Posición X sea 0. Llámalo `engrane_motriz`.
    - Si haces otra cosa antes, ese panel desaparece: borra el engrane y créalo otra vez.
+   - Por qué estos números: **Addendum** es lo que el diente sobresale del radio y **Dedendum** lo que se hunde; **Base = 8** deja el centro lleno, para el agujero del tornillo. La extensión hace el engrane del doble del **Ancho**: con 2 queda de 4 mm, igual que la mandíbula.
+   - Revisa en el Panel N que mida unos **23 × 23 × 4** mm. Si mide 8 de alto o se ve como un aro hueco, bórralo y créalo otra vez con todos los valores.
 
-[IMAGEN 4.5: panel de opciones del engranaje con 12 dientes, radio 10 y ancho 4]
+[IMAGEN 4.5: panel de opciones del engranaje con 12 dientes, radio 10, ancho 2, base 8, dedendum 2 y addendum 1.7]
 
-3. **Engrane seguidor:** **Shift + D** y **clic derecho**; en el Panel N, Posición **X = 20.5**. Llámalo `engrane_seguidor`.
-   - Mira desde arriba (tecla **7**) donde se tocan: los dientes deben encajar sin encimarse. Si se enciman, prueba **Rotación Z = 15** (medio diente).
+3. **Engrane seguidor:** **Shift + D** y **clic derecho**; en el Panel N, Posición **X = 20.5** y **Rotación Z = 15** (medio diente: así los dientes de uno entran en los huecos del otro). Llámalo `engrane_seguidor`.
+   - Mira desde arriba (tecla **7**) donde se tocan: los dientes deben encajar sin encimarse.
 4. **Mandíbula:** cubo de X = 6, Y = 45, Z = 4 con Posición X = 0, Y = −22.5. Llámalo `mandibula_1`. **Todavía no lo unas** al engrane.
 5. **Simetría:**
    - Duplica la mandíbula (**Shift + D**, clic derecho), Posición X = 20.5, y llámala `mandibula_2`.
    - Refléjala: con el mouse sobre la vista 3D, **Ctrl + M**, tecla **X** y **Enter**.
-   - Une cada mandíbula con su engrane: `mandibula_1` + **Shift + clic** `engrane_motriz` + **Ctrl + J**; después `mandibula_2` + **Shift + clic** `engrane_seguidor` + **Ctrl + J**.
+   - Une cada mandíbula con su engrane con el modificador **Booleana** en modo **Unión** (no uses **Ctrl + J**: al restar el agujero del paso 6, la pieza unida con Ctrl + J desaparece). Selecciona `engrane_motriz` → **llave inglesa azul** → **Agregar modificador → Generar → Booleana** → **Unión** → en **Objeto** elige `mandibula_1` → flechita **⌄** → **Aplicar**, y borra `mandibula_1`. Haz lo mismo con `engrane_seguidor` y `mandibula_2`.
 6. **Agujeros:**
    - Centro del engrane motriz: cilindro de X = 2.2, Y = 2.2, Z = 10 en X = 0, Y = 0 (tornillo del brazo del servo). Réstalo al `engrane_motriz`.
    - Centro del engrane seguidor: cilindro de X = 3.2, Y = 3.2, Z = 10 en X = 20.5, Y = 0 (tornillo M3 que hace de eje). Réstalo al `engrane_seguidor`.
@@ -122,6 +124,7 @@ Antes de irse, guarden juntos en un `.zip` los archivos `equipo_NOMBRE_brazo.ble
 :::docente
 - **Versión Blender práctica (9 sábados desde el 31 de octubre; antes 7):** los eslabones de la Guía 3 normal y la pinza de la Guía 4 normal, sin diagrama de flujo ni cronograma. Campos propios (g3p-…).
 - La extensión Extra Mesh Objects (engranes) se instala con internet una sola vez por computadora: **instalarla antes de la clase**.
+- **Engranes corregidos el 21 de noviembre** (comprobado en Blender 5.2 con la plantilla): con solo 12 dientes, radio 10 y ancho 4, la extensión deja sus otros valores por defecto y sale un aro hueco de 8 mm con dientes de unas décimas, que no engrana a 20,5 mm. Con Ancho 2, Base 8, Dedendum 2 y Addendum 1.7 el engrane mide 23 × 23 × 4 con el centro lleno, y con el seguidor en Rotación Z = 15 los dientes calzan sin encimarse (entran unos 2,9 mm). Además, unir la mandíbula con **Ctrl + J** y después restar el agujero dejaba la pieza vacía; con **Booleana Unión** queda un sólido cerrado. STL de referencia: `herramientas/garra_stl.py`.
 - Los eslabones y la pinza se imprimen después de la Guía 7, donde se revisan con el servo real (las simulaciones de las guías 4 a 6 van en medio).
 - Los equipos más lentos pueden usar las piezas de referencia del docente.
 - g3p-p1: el servo del hombro carga todo lo que está más allá; un antebrazo corto pesa menos y hace menos palanca.
