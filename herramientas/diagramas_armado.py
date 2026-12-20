@@ -701,41 +701,66 @@ def bateria_2s(x, y):
     return s, puntas
 
 
-def robot(carpeta):
+def robot(carpeta, fusible=True, media=False):
     """Circuito del robot con mando, versión con app (tablas de las guías 8 y 9 con app): dos fuentes separadas (batería
     2S → fusible → interruptor → L298N; pila de 9 V → interruptor → jack del Arduino) con GND común; L298N ENA D5, IN1 D7,
     IN2 D8, ENB D6, IN3 D4, IN4 D9 y los motores en OUT1/OUT2 y OUT3/OUT4; HC-SR04 Trig D2, Echo D3; divisor de la
-    batería (2 × 10 kΩ) a A0; HC-05 TXD → D10 y D11 → 1 kΩ → RXD, con 2 kΩ de RXD a GND."""
-    d = Diagrama(272, 214, {1: 'batería de los motores', 2: 'GND común', 3: 'pila de 9 V del Arduino',
+    batería (2 × 10 kΩ) a A0; HC-05 TXD → D10 y D11 → 1 kΩ → RXD, con 2 kΩ de RXD a GND.
+    fusible=False: sin el fusible (el + de la batería va directo al interruptor), como en los videos paso a paso.
+    media=True: solo para los videos (las guías siguen con la pequeña): la protoboard de 400 puntos que compraron, con
+    sus filas + y − (el 5V y el GND van a las filas de abajo y de ahí toman energía el sensor, el HC-05 y el divisor), y
+    el HC-05 sin el divisor de 1 kΩ y 2 kΩ: RXD va directo a D11 (así lo pidió el docente)."""
+    d = Diagrama(315 if media else 272, 214, {1: 'batería de los motores', 2: 'GND común', 3: 'pila de 9 V del Arduino',
                             4: 'motor izquierdo (ENA, IN1, IN2)', 5: 'motor derecho (ENB, IN3, IN4)',
-                            6: '5V y GND en la protoboard pequeña', 7: 'sensor HC-SR04', 8: 'divisor de la batería (A0)',
+                            6: ('5V y GND en las filas + y −' if media else '5V y GND en la protoboard pequeña'),
+                            7: 'sensor HC-SR04', 8: 'divisor de la batería (A0)',
                             9: 'módulo Bluetooth HC-05'})
     ard = d.pieza(Pieza(carpeta, 'arduino_Uno_Rev3_breadboard', 70, 118, paso=1))
     PIN = {2: 63, 3: 64, 4: 65, 5: 66, 6: 67, 7: 68, 8: 51, 9: 52, 10: 53, 11: 54}
     D = lambda n: ard.pin(f'connector{PIN[n]}pin')
     V5, GNDa, A0 = ard.pin('connector87pin'), ard.pin('connector89pin'), ard.pin('connector0pin')
     GND_arriba = ard.pin('connector57pin')
-    mini = d.pieza(Pieza(carpeta, 'miniBreadboard', 165, 128, paso=6))
+    if media:
+        # Protoboard de 400 puntos (va desde el paso 1, como en el robot de la Parte 1), con las rayas de sus filas:
+        # W y Z son +, X e Y son − (como en comun()).
+        mini = d.pieza(Pieza(carpeta, 'halfBreadboard', 160, 112, paso=1))
+    else:
+        mini = d.pieza(Pieza(carpeta, 'miniBreadboard', 165, 128, paso=6))
     hoyo = lambda letra, col: mini.pin(f'{letra}{col}pin')
+    if media:
+        x0, x1 = hoyo('W', 1)[0] - 2.5, hoyo('W', 29)[0] + 2.5
+        for letra, col, signo in (('W', '#e63946', '+'), ('X', '#1d4ed8', '−'), ('Y', '#1d4ed8', '−'), ('Z', '#e63946', '+')):
+            yy = hoyo(letra, 1)[1]
+            dy = -2.1 if letra in 'WY' else 2.1
+            d.fondo.append((1, f'<line x1="{x0:.2f}" y1="{yy + dy:.2f}" x2="{x1:.2f}" y2="{yy + dy:.2f}" stroke="{col}" '
+                                f'stroke-width="0.45"/>' + texto(x1 + 4.5, yy + 1.2, signo, 4, col, fondo=False)))
 
     # --- Paso 1. Batería 2S: + → fusible → interruptor → 12V del L298N; − → GND del L298N (cables pelados, atornillados)
     s_l, L = modulo_l298n(150, 40)
     d.frente.append((1, s_l))
     s_b, pb = bateria_2s(4, 60)
     d.frente.append((1, s_b))
-    fus = d.pieza(Pieza(carpeta, 'Fuse_with_Handler_breadboard', 0, 0, paso=1))
+    fus = Pieza(carpeta, 'Fuse_with_Handler_breadboard', 0, 0, paso=1)    # sin fusible, solo marca dónde va el interruptor
     fus.anclar('connector0pin', (58, pb['+'][1]))
+    if fusible:
+        d.pieza(fus)
     inte = d.pieza(Pieza(carpeta, 'basic_toggle_switch', 0, 0, paso=1))
     inte.anclar('connector0terminal', (fus.pin('connector1pin')[0] + 10, pb['+'][1] + 12))
     sw_in, sw_out = inte.pin('connector0terminal', 'abajo'), inte.pin('connector1terminal', 'abajo')
     f_in, f_out = fus.pin('connector0pin'), fus.pin('connector1pin')
-    d.cable(1, [pb['+'], f_in], ROJO, hembra='pelado')
-    d.cable(1, [f_out, (f_out[0] + 3, f_out[1]), (f_out[0] + 3, sw_in[1] + 3), (sw_in[0], sw_in[1] + 3), sw_in], ROJO, hembra='pelado')
+    if fusible:
+        d.cable(1, [pb['+'], f_in], ROJO, hembra='pelado')
+        d.cable(1, [f_out, (f_out[0] + 3, f_out[1]), (f_out[0] + 3, sw_in[1] + 3), (sw_in[0], sw_in[1] + 3), sw_in], ROJO,
+                hembra='pelado')
+    else:
+        d.cable(1, [pb['+'], (f_out[0] + 3, pb['+'][1]), (f_out[0] + 3, sw_in[1] + 3), (sw_in[0], sw_in[1] + 3), sw_in], ROJO,
+                hembra='pelado')
     d.cable(1, [sw_out, (sw_out[0], sw_out[1] + 3), (148, sw_out[1] + 3), (148, 86), (L['12V'][0], 86), L['12V']], ROJO,
             hembra='pelado', puntas=(None, ('12V', (-6, 5.5))))
     d.cable(1, [pb['−'], (52, pb['−'][1]), (52, 82), (146, 82), (146, 88), (L['GND'][0], 88), L['GND']], NEGRO,
             hembra='pelado', puntas=(None, ('GND', (5.5, 8.5))))
-    d.notas.append((1, globo(fus.caja()[0] + fus.caja()[2] / 2, fus.caja()[1] - 3, 'fusible', ROJO)))
+    if fusible:
+        d.notas.append((1, globo(fus.caja()[0] + fus.caja()[2] / 2, fus.caja()[1] - 3, 'fusible', ROJO)))
     d.notas.append((1, globo(inte.caja()[0] + inte.caja()[2] / 2, inte.caja()[1] - 3, 'interruptor', ROJO)))
     d.notas.append((1, globo(L['5V'][0] + 3, L['5V'][1] + 7, '5V: libre', '#777')))
 
@@ -783,6 +808,9 @@ def robot(carpeta):
     d.cable(5, [L['OUT4'], (196.5, L['OUT4'][1]), (196.5, t_der[1][1]), t_der[1]], NEGRO, hembra='pelado')
     d.notas.append((4, globo(L['ENA'][0] + 6, 120, 'quiten los puentes de ENA y ENB', '#777')))
     d.notas.append((5, globo(L['ENA'][0] + 6, 120, 'quiten los puentes de ENA y ENB', '#777')))
+
+    if media:
+        return robot_media(d, carpeta, hoyo, D, V5, GNDa, A0, sw_out)
 
     # --- Paso 6. 5V y GND del Arduino a dos columnas de la protoboard pequeña (abajo): de ahí toman energía el sensor
     # y el HC-05. Columna 5 = GND, columna 17 = 5V.
@@ -838,6 +866,59 @@ def robot(carpeta):
                 (hoyo('F', 17)[0] + 3, hoyo('G', 17)[1]), hoyo('G', 17)], ROJO, hembra=True)
     d.cable(9, [p_bt['GND'], (216, p_bt['GND'][1]), (216, 148), (hoyo('H', 5)[0] - 4.5, 148), (hoyo('H', 5)[0] - 4.5, hoyo('H', 5)[1]),
                 hoyo('H', 5)], NEGRO, hembra=True)
+    return d
+
+
+def robot_media(d, carpeta, hoyo, D, V5, GNDa, A0, sw_out):
+    """Pasos 6 a 9 del robot con la protoboard de 400 puntos (filas de abajo: Y = −, Z = +) y el HC-05 sin divisor."""
+    # --- Paso 6. GND del Arduino a la fila − (Y2) y 5V a la fila + (Z3)
+    d.cable(6, [GNDa, (GNDa[0], 176), (hoyo('Y', 2)[0], 176), hoyo('Y', 2)], NEGRO,
+            puntas=('GND', ('fila −', (-7, -1))))
+    d.cable(6, [V5, (V5[0], 180), (hoyo('Z', 3)[0], 180), hoyo('Z', 3)], ROJO,
+            puntas=('5V', ('fila +', (7.5, 1.5))))
+
+    # --- Paso 7. HC-SR04 (girado, con los pines arriba): VCC → fila +, GND → fila −, Trig → D2, Echo → D3
+    hc = d.pieza(Pieza(carpeta, 'hc-sr04_bf8299a_002', 262, 212, giro=180, paso=7))
+    vcc, trig, echo, gnd = (hc.pin(f'connector{k}pin', 'abajo') for k in range(4))
+    d.cable(7, [echo, (echo[0], 177), (252, 177), (252, 108), (D(3)[0], 108), D(3)], CELESTE, hembra=True,
+            puntas=(None, 'D3'))
+    d.cable(7, [trig, (trig[0], 179), (250, 179), (250, 110.5), (D(2)[0], 110.5), D(2)], AZUL, hembra=True,
+            puntas=(None, 'D2'))
+    for nombre, (px, py) in (('Vcc', vcc), ('Trig', trig), ('Echo', echo), ('GND', gnd)):
+        d.frente.append((7, f'<text x="{px + 0.5:.2f}" y="{py + 9:.2f}" font-family="Arial" font-size="1.9" font-weight="bold" '
+                            f'fill="#fff" transform="rotate(-90 {px + 0.5:.2f} {py + 9:.2f})">{nombre}</text>'))
+    d.cable(7, [vcc, (vcc[0], 172), (hoyo('Z', 26)[0], 172), hoyo('Z', 26)], ROJO, hembra=True,
+            puntas=(None, ('fila +', (-7, 2.5))))
+    d.cable(7, [gnd, (gnd[0], 175), (hoyo('Y', 23)[0], 175), hoyo('Y', 23)], NEGRO, hembra=True,
+            puntas=(None, ('fila −', (-7, -1.5))))
+
+    # --- Paso 8. Divisor de la batería: 10 kΩ de H9 a H13 y 10 kΩ de I5 a I9; J5 a la fila −; A0 a J9; J13 al + de la
+    # batería, después del interruptor
+    for c0, letra in ((9, 'H'), (5, 'I')):
+        r = d.pieza(resistencia(carpeta, 8, '10 kΩ'))
+        r.anclar('connector0pin', hoyo(letra, c0))
+    d.notas.append((8, globo(hoyo('H', 11)[0], hoyo('H', 11)[1] - 2.5, '10 kΩ', '#8a6d3b')))
+    d.notas.append((8, globo(hoyo('I', 7)[0], hoyo('I', 7)[1] + 2.5, '10 kΩ', '#8a6d3b')))
+    d.cable(8, [hoyo('J', 5), hoyo('Y', 5)], NEGRO, puntas=(('J5', (-5, 0)), ('fila −', (-7, 1.5))))
+    d.cable(8, [A0, (A0[0], 186), (hoyo('J', 9)[0], 186), hoyo('J', 9)], '#e9c46a', puntas=('A0', ('J9', (4.5, 0))))
+    d.cable(8, [sw_out, (sw_out[0] - 0.01, sw_out[1] + 6), (2, sw_out[1] + 6), (2, 209), (hoyo('J', 13)[0], 209), hoyo('J', 13)],
+            ROJO, hembra='pelado', puntas=(('+ después del interruptor', (16, 8)), ('J13', (4.5, 0))))
+
+    # --- Paso 9. HC-05 (girado, con los pines a la izquierda), sin divisor: RXD → D11, TXD → D10, VCC → fila +,
+    # GND → fila −
+    bt = d.pieza(Pieza(carpeta, 'HC-05-male_breadboard', 310, 150, giro=180, paso=9))
+    p_bt = {nombre: bt.pin(f'connector{k}pin') for nombre, k in (('VCC', 15), ('GND', 17), ('TXD', 13), ('RXD', 14))}
+    for nombre, (px, py) in p_bt.items():                     # sobre un fondo azul que tapa las letras de cabeza
+        d.frente.append((9, f'<rect x="{px + 3.6:.2f}" y="{py - 1.3:.2f}" width="6.4" height="2.6" fill="#1d63b0"/>'
+                            + texto(px + 6.8, py + 0.7, nombre, 1.9, '#fff', fondo=False)))
+    d.cable(9, [p_bt['RXD'], (258, p_bt['RXD'][1]), (258, 89), (D(11)[0], 89), D(11)], '#e76f51', hembra=True,
+            puntas=(None, ('D11', (0, 4.2))))
+    d.cable(9, [p_bt['TXD'], (256, p_bt['TXD'][1]), (256, 91.5), (D(10)[0], 91.5), D(10)], '#4cc9f0', hembra=True,
+            puntas=(None, ('D10', (0, 8.4))))
+    d.cable(9, [p_bt['VCC'], (262, p_bt['VCC'][1]), (262, 169.5), (hoyo('Z', 27)[0], 169.5), hoyo('Z', 27)], ROJO,
+            hembra=True, puntas=(None, ('fila +', (4, 4))))
+    d.cable(9, [p_bt['GND'], (260, p_bt['GND'][1]), (260, 167), (hoyo('Y', 29)[0], 167), hoyo('Y', 29)], NEGRO,
+            hembra=True, puntas=(None, ('fila −', (6.5, -1.5))))
     return d
 
 
@@ -1487,7 +1568,9 @@ def laberinto(carpeta):
 
 
 PROYECTOS = {'puente': puente, 'dispensador': dispensador, 'dispensador-doble': lambda c: dispensador(c, doble=True),
-             'robot': robot, 'futbol': futbol, 'garra': garra, 'banda': banda,
+             'robot': robot, 'robot-sin-fusible': lambda c: robot(c, fusible=False),
+             'robot-video': lambda c: robot(c, fusible=False, media=True),
+             'futbol': futbol, 'garra': garra, 'banda': banda,
              'banda-motor': lambda c: banda(c, motor=True), 'clasificador': clasificador,
              'invernadero': invernadero,
              'laberinto': laberinto}

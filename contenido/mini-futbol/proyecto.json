@@ -8,6 +8,17 @@
   "stl": {
     "carpeta": "Mini futbol - STL para imprimir"
   },
+  "codigos": {
+    "carpeta": "Mini fútbol",
+    "versiones": {
+      "blender": [
+        "futbol_marcador"
+      ],
+      "practica": [
+        "futbol_marcador"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "blender",

@@ -1,7 +1,8 @@
 // ============================================================
 // Apartado "Descargas" del panel de la bitácora: la lista de materiales
 // del grupo, las guías desbloqueadas en PDF (en blanco) para repasar en casa
-// las piezas 3D (.stl) de su proyecto y, si tiene, la app para Android (.apk).
+// las piezas 3D (.stl) de su proyecto, su programa final de Arduino (.ino) y, si tiene,
+// la app para Android (.apk).
 // La lista se pide al servidor la primera vez que se abre el apartado.
 // ============================================================
 import { api, el } from './comun.js';
@@ -85,6 +86,9 @@ async function llenar(contenido) {
   // App para Android que generó el docente (solo los proyectos y versiones que la tienen)
   const apps = (datos.apps || []).map((a) => fila('📱', 'App del proyecto', `App para Android · APK · ${String(a.mb).replace('.', ',')} MB`,
     `/api/descargas/app/${encodeURIComponent(a.archivo)}`, a.archivo, estado));
+  // Programas finales de Arduino del proyecto (uno por placa)
+  const codigos = (datos.codigos || []).map((c) => fila('💾', datos.codigos.length > 1 ? `Programa final · ${c.nombre}` : 'Programa final',
+    `Arduino · ${c.archivo} · ${c.kb} KB`, `/api/descargas/codigo/${encodeURIComponent(c.archivo)}`, c.archivo, estado));
   contenido.replaceChildren(
     el('p', { class: 'texto-suave' }, 'Las guías salen en blanco, sin sus respuestas, para repasar o imprimir en casa. Solo aparecen las que ya están desbloqueadas.'),
     filas.length ? el('ul', { class: 'descargas-lista' }, filas) : el('p', { class: 'texto-suave' }, 'Todavía no hay nada para descargar.'),
@@ -92,6 +96,8 @@ async function llenar(contenido) {
     piezas.length ? el('ul', { class: 'descargas-lista' }, piezas) : null,
     apps.length ? el('p', { class: 'texto-suave' }, 'App: la que preparó el docente. Se instala en un celular Android como en la Guía 7: abran el archivo y, si Android lo pregunta, permitan instalar apps de este origen.') : null,
     apps.length ? el('ul', { class: 'descargas-lista' }, apps) : null,
+    codigos.length ? el('p', { class: 'texto-suave' }, 'Programa final: el código de Arduino del proyecto. Ábranlo en Arduino IDE (Archivo → Abrir); si pregunta si crea una carpeta para el programa, acepten.') : null,
+    codigos.length ? el('ul', { class: 'descargas-lista' }, codigos) : null,
     estado);
   return true;
 }

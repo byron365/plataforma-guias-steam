@@ -1,6 +1,6 @@
 # Estado del proyecto · Plataforma de guías STEAM
 
-*Última actualización: 12 de noviembre de 2026*
+*Última actualización: 20 de diciembre de 2026*
 
 Este documento resume qué está hecho, qué falta y cómo retomar el trabajo.
 Para usar la plataforma, ver `LEEME.md`. Para escribir guías, ver `COMO_AGREGAR_PROYECTOS.md`.
@@ -234,6 +234,63 @@ Respaldo del código y las guías en GitHub: https://github.com/byron365/platafo
 >       Cantidades de las listas de materiales de las guías de armado (banda 10 piezas, robot 7 con 4 postes, invernadero 2
 >       hojas de bisagra, mini fútbol 2 porterías…). El equipo de mini fútbol sin versión (Blender) solo recibe las 2 porterías.
 >       El generador está en el scratchpad de la sesión (lee la base en solo lectura).
+> - [x] **Códigos finales (28 de noviembre, a pedido de Bairon):** carpeta `Códigos finales` junto a `Plataforma-guias`
+>       (fuera del repositorio), con el programa final de cada proyecto en la versión que usan los equipos, ya con los
+>       cambios de las guías posteriores (DHT11, SoftwareSerial, INPUT de los sensores, leerColor() de la Guía 11…), un
+>       `LEEME.txt` con la guía de origen, las librerías y los valores que calibra cada equipo, y el APK del robot. Los 10
+>       compilan para Arduino UNO (TCS34725 con copia mínima). Mini fútbol Práctica y Blender terminan con el mismo programa.
+>       **En Descargas** (mismo día, decisión de Bairon: visibles desde el primer día): `"codigos"` en el `proyecto.json` de los
+>       8 proyectos (carpeta y programas por versión; `CODIGOS_DIR` en el `.env`), ruta `/api/descargas/codigo/:archivo`.
+>       Probado con sesiones de prueba de cada versión en uso: cada equipo recibe solo los suyos (la banda, sus dos programas);
+>       las versiones sin equipo no reciben nada. Hay que reiniciar el servidor.
+> - [x] **Videos paso a paso de las versiones prácticas (3 y 4 de diciembre):** 3 videos por proyecto (armado, circuito y
+>       programa) que siguen las guías de armado, con el logo, "Docente: Bairon Alas", música alegre sin voz, tomas 3D de
+>       dónde va cada pieza y el circuito cable por cable. Hechos: **Dispensador de comida (v2), Dispensador doble, Banda
+>       clasificadora, Mini invernadero, Mini fútbol, Puente levadizo y Robot con app** (este último el 7 de diciembre, guías
+>       8, 9 y 10 con app; rehechos el 7 de diciembre con lo que pidió Bairon solo para el video: **sin el fusible**, con la
+>       **protoboard de 400 puntos** que compraron (5V y GND en sus filas + y −) y el **HC-05 sin divisor** (RXD directo
+>       a D11), variante `robot-video` de `diagramas_armado.py`; las guías 8 y 9 y sus diagramas siguen como estaban.
+>       También: frase inicial «vean el video completo una vez», vista de 360°, agujeros de los motores, toma de las
+>       tuercas, y en la Parte 3 el código del robot de `Códigos finales` en lugar de `equipo_NOMBRE_robot.txt`; la
+>       prueba de motores quedó en `Códigos finales\Robot con app y telemetría\prueba_motores` para compartirla). Del robot
+>       hay además una **Parte 4** (7 de diciembre, a pedido de Bairon): instalar el APK en Android, emparejar el HC-05
+>       (clave 1234) y manejar con la app, con el celular dibujado (`celular.py`) al lado del robot en 3D y el guion
+>       compartido `robot_app_guion.py` (Guía 7 con app, Parte 2, y Guía 11 con app). Salen en 1080p en `..\Videos\<proyecto>\` (fuera del
+>       repositorio) y en 720p en la página privada de avance. Herramientas y forma de uso en `herramientas/video/LEEME.md`
+>       (`datos_circuito.py`, un `<proyecto>_3d.py` por proyecto para Blender 5.2 y `componer.py --<proyecto>`).
+>       **Pendiente de Bairon:** revisar los videos y las propuestas de ubicación de cada uno (dónde van las placas y por dónde
+>       pasan los cables, que las guías no dicen). **Puente:** los valores buenos son 90° abajo y 35° arriba con
+>       `DISTANCIA_BARCO = 4` (como `Códigos finales`); las guías 4T, 5, 6, 7P y 12 y el video usan 0°/180°, 75° y 10 cm.
+>       Bairon decidió dejar el video así y cambiar él mismo el código de las guías. **Robot:** propuestas de los
+>       interruptores en el borde izquierdo de la bandeja, la protoboard de 400 puntos a lo largo del borde derecho
+>       saliendo unos 36 mm (no cabe entera; el L298N 3,5 mm más atrás) y el HC-05 entre el paso de los cables y la
+>       protoboard; [ ] decidir si las guías 8 y 9 también quitan el fusible, cambian a la protoboard de 400 puntos y
+>       quitan el divisor del HC-05. **Garra robótica** (8 y 9 de
+>       diciembre, versión Blender práctica, guías 8, 9 y 10 práctica; **no se subió a la página** porque ya no hay
+>       espacio): `garra_3d.py` (usa los STL de `..\STL\Garra robotica - STL para imprimir\`) y `componer.py --garra`;
+>       tomas 3D archivadas en `..\Videos\Garra robótica\tomas 3D`. [ ] Propuestas de ubicación a revisar: Arduino y
+>       protoboard sobre la mesa delante de la garra (filas de arriba hacia ella), conectores de los servos entre la base y
+>       la protoboard, jack hembra junto a la protoboard y fuente a la derecha de la garra, cables de los servos por detrás
+>       del brazo, pinza armada aparte y unida al codo al final. Falta el video del Laberinto, si se quiere.
+> - [x] **Videos de presentación con voz (13 de diciembre, a pedido de Bairon):** uno por proyecto (los 9, de 4:31 a
+>       5:18), para que los equipos sepan qué decir al presentar: de qué trata, cómo funciona, cómo se armó y programó,
+>       preguntas rápidas y lo que piden las guías para la presentación. Animaciones 2D con Pillow, imágenes de las
+>       guías y trozos de los videos paso a paso, con la voz de **Piper** (`es_MX-claude-high`, sin internet, instalada
+>       fuera del repositorio en `..\Voces Piper`) y subtítulos. Guiones `herramientas/video/presentacion_<proyecto>.py`,
+>       piezas comunes en `presentacion_comun.py`; uso en `herramientas/video/LEEME.md`. Contenido solo de las guías de la
+>       versión de cada equipo. Para revisar: la banda práctica y el robot con app no tienen tabla de presentación (se
+>       adaptó la de la versión completa) y el laberinto no tiene videos paso a paso (solo animaciones e imágenes).
+> - [x] **Banda clasificadora en la banda real (17 de diciembre):** los programas de `..\Códigos finales\Banda
+>       clasificadora` cambiaron y **ya no son iguales a las guías** (Bairon decidió no cambiar las guías): funciona **por
+>       pasos** (la banda se detiene sola en cada pieza, el clasificador lee, muestra, mueve la canaleta y confirma el número
+>       de pieza), colores **rojo, verde y amarillo**, color más parecido con 5 lecturas, **modo calibrar** al encender con
+>       el botón de paro (guarda en la EEPROM), vigilante del bus I2C en el nodo banda (se trababa sosteniendo SCL) y
+>       programas de prueba (`banda_prueba_color`, `banda_escaner_i2c`). Explicado en el `LEEME.txt` de Códigos finales.
+>       Cubos de 20 mm con chaflán de 1 mm: `herramientas/banda_cubos_stl.py` (revisa que pasen por túnel, puente y canaleta).
+> - [x] **Carpeta "Proyectos Steam 2026" en Google Drive (20 de diciembre, a pedido de Bairon):** una carpeta por proyecto con
+>       sus videos (paso a paso y presentación), códigos finales (con su parte del LEEME), guías en PDF de la versión que
+>       usan los equipos y piezas 3D (STL de su versión, como en Descargas). Las guías se crearon con el script nuevo
+>       `herramientas/guias_a_pdf.js` (mismo `servidor/pdf.js` de Descargas).
 > - [x] **STL de referencia de la Garra (21 de noviembre):** `herramientas/garra_stl.py` hace las 7 piezas de la versión
 >       Blender práctica con los pasos y medidas de las guías 2 y 3 práctica (base, plato giratorio, eslabones del hombro y del
 >       codo, engranes motriz y seguidor con su mandíbula y placa de la pinza) en `..\STL\Garra robotica - STL para imprimir\`;

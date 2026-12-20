@@ -56,6 +56,10 @@ RUTAS.stl = path.resolve(process.env.STL_DIR || path.join(RAIZ, '..', 'STL'));
 // ("Robot con mando - App"). Está fuera del repositorio; cada proyecto dice su carpeta en "app" de su proyecto.json.
 RUTAS.apps = path.resolve(process.env.APPS_DIR || path.join(RAIZ, '..', 'Apps'));
 
+// Carpeta con los programas finales de Arduino, una subcarpeta por proyecto ("Mini fútbol\futbol_marcador\…ino").
+// Está fuera del repositorio; cada proyecto dice su carpeta y sus programas en "codigos" de su proyecto.json.
+RUTAS.codigos = path.resolve(process.env.CODIGOS_DIR || path.join(RAIZ, '..', 'Códigos finales'));
+
 module.exports = {
   RUTAS,
   PUERTO: parseInt(process.env.PUERTO, 10) || 3000,

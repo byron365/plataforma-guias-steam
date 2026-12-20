@@ -13,6 +13,17 @@
       ]
     }
   },
+  "codigos": {
+    "carpeta": "Dispensador de comida",
+    "versiones": {
+      "practica": [
+        "dispensador_final"
+      ],
+      "doble-practica": [
+        "dispensador_doble_final"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "blender",

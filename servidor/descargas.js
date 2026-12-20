@@ -5,6 +5,7 @@
 //     herramientas/lista_materiales.py, en PDF si existe (listas_a_pdf.py).
 //   · Las piezas 3D (.stl) de su proyecto, las mismas que imprime el docente.
 //   · La app para Android (.apk) que generó el docente, si su proyecto y su versión tienen una.
+//   · El programa final de Arduino (.ino) de su proyecto y su versión.
 // Cada equipo solo ve lo suyo: su proyecto, su versión y sus guías desbloqueadas.
 // ============================================================
 const fs = require('fs');
@@ -110,6 +111,33 @@ function appsDelEquipo(sesion, proyecto) {
     .sort((a, b) => a.archivo.localeCompare(b.archivo, 'es'));
 }
 
+// ------------------------------------------------------------
+// Programas finales de Arduino: los .ino de "..\Códigos finales\<carpeta>\<programa>\<programa>.ino"
+// (hechos con el script del 28 de noviembre). "codigos.versiones" dice qué programas recibe cada
+// versión: { "practica": ["banda_nodo_banda", "banda_clasificador"] }. Una versión vacía es la primera.
+// ------------------------------------------------------------
+function codigosDelEquipo(sesion, proyecto) {
+  const codigos = proyecto.codigos;
+  if (!codigos || !codigos.carpeta) return [];
+  const version = sesion.version || ((proyecto.versiones || [])[0] || {}).id || '';
+  const programas = (codigos.versiones || {})[version] || [];
+  const carpeta = path.join(RUTAS.codigos, path.basename(codigos.carpeta)); // basename: sin "..\" ni rutas raras
+  return programas
+    .map((programa) => {
+      const archivo = `${path.basename(String(programa))}.ino`;
+      const ruta = path.join(carpeta, path.basename(String(programa)), archivo);
+      return fs.existsSync(ruta) ? { archivo, ruta, bytes: fs.statSync(ruta).size } : null;
+    })
+    .filter(Boolean);
+}
+
+// "banda_nodo_banda.ino" → "Nodo banda": sin el nombre del proyecto del inicio y con espacios
+function nombreDePrograma(archivo) {
+  const partes = archivo.replace(/\.ino$/i, '').split('_');
+  const texto = (partes.length > 1 ? partes.slice(1) : partes).join(' ');
+  return texto.charAt(0).toUpperCase() + texto.slice(1);
+}
+
 // "puente_orilla_A.stl" → "Orilla A": sin el nombre del proyecto del inicio y con espacios
 function nombreDePieza(archivo) {
   const partes = archivo.replace(/\.stl$/i, '').split('_');
@@ -129,6 +157,18 @@ router.get('/', (req, res) => {
     guias: guiasDescargables(req.sesion, proyecto).map((g) => ({ numero: g.numero, titulo: g.titulo, sabado: g.sabado })),
     piezas: piezasDelEquipo(req.sesion, proyecto).map((p) => ({ archivo: p.archivo, nombre: nombreDePieza(p.archivo), kb: Math.max(1, Math.round(p.bytes / 1024)) })),
     apps: appsDelEquipo(req.sesion, proyecto).map((a) => ({ archivo: a.archivo, mb: Math.round(a.bytes / 1024 / 1024 * 10) / 10 })),
+    codigos: codigosDelEquipo(req.sesion, proyecto).map((c) => ({ archivo: c.archivo, nombre: nombreDePrograma(c.archivo), kb: Math.max(1, Math.round(c.bytes / 1024)) })),
+  });
+});
+
+router.get('/codigo/:archivo', (req, res) => {
+  const proyecto = obtenerProyecto(req.sesion.proyecto);
+  // Igual que las piezas: solo un archivo de la lista del equipo
+  const codigo = proyecto && codigosDelEquipo(req.sesion, proyecto).find((c) => c.archivo === req.params.archivo);
+  if (!codigo) return res.status(404).json({ error: 'No se encontró el programa.' });
+  res.type('text/plain; charset=utf-8');
+  res.download(codigo.ruta, codigo.archivo, (error) => {
+    if (error && !res.headersSent) res.status(404).json({ error: 'No se encontró el programa.' });
   });
 });
 
@@ -185,4 +225,4 @@ router.get('/guias/:numero', async (req, res, next) => {
   }
 });
 
-module.exports = { router, listaDeMateriales, nombreDeVersion, piezasDelEquipo, appsDelEquipo };
+module.exports = { router, listaDeMateriales, nombreDeVersion, piezasDelEquipo, appsDelEquipo, codigosDelEquipo };

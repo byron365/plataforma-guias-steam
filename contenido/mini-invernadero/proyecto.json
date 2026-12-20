@@ -8,6 +8,14 @@
   "stl": {
     "carpeta": "Mini invernadero - STL para imprimir"
   },
+  "codigos": {
+    "carpeta": "Mini invernadero",
+    "versiones": {
+      "practica": [
+        "invernadero_final"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "blender",

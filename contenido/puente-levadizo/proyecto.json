@@ -8,6 +8,14 @@
   "stl": {
     "carpeta": "Puente levadizo - STL para imprimir"
   },
+  "codigos": {
+    "carpeta": "Puente levadizo",
+    "versiones": {
+      "practica": [
+        "puente_automatico"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "blender",

@@ -14,6 +14,14 @@
       ]
     }
   },
+  "codigos": {
+    "carpeta": "Laberinto inclinable",
+    "versiones": {
+      "practica": [
+        "laberinto_control"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "blender",

@@ -203,6 +203,14 @@ Arriba del panel de la **📓 Bitácora** está el apartado **⬇ Descargas: gu�
 - **Lista de materiales:** el archivo `<proyecto> - <nombre del equipo>.pdf` (o `.docx`) de la carpeta de listas. Si hay
   varias versiones (por ejemplo `… - Ana y Luis2.docx`), se usa la más nueva. Si el equipo no tiene lista, no aparece.
 - Para que la lista aparezca, el nombre del equipo en la plataforma debe ser el mismo del archivo.
+- **Todas las guías de un proyecto en PDF de una vez** (para guardarlas o compartirlas), con el mismo sistema:
+
+  ```
+  node herramientas/guias_a_pdf.js <proyecto> <versión> "<carpeta de salida>"
+  node herramientas/guias_a_pdf.js banda-clasificadora practica "C:\...\Banda clasificadora\Guías"
+  ```
+
+  Sale un `Guía NN - <título>.pdf` por cada guía con contenido de esa versión (las de la versión normal: `""`).
 
 ## Respaldos
 

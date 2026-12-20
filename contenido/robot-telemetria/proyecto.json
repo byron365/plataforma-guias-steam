@@ -20,6 +20,14 @@
       "app"
     ]
   },
+  "codigos": {
+    "carpeta": "Robot con app y telemetría",
+    "versiones": {
+      "app": [
+        "robot_app"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "completa",

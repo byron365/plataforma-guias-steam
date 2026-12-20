@@ -452,3 +452,16 @@ la reciben (sin `"versiones"`, la reciben todas):
 
 Para cambiar la app, se reemplaza el `.apk` de la carpeta (no hace falta reiniciar). Otra carpeta con `APPS_DIR` en el
 `.env`. Después de agregar `"app"` al `proyecto.json` sí hay que reiniciar el servidor.
+
+## 8. Programas finales de Arduino en Descargas
+
+El programa final de cada proyecto (como queda al terminar las guías de su versión) se guarda fuera del repositorio, en
+`..\Códigos finales\<Proyecto>\<programa>\<programa>.ino`, con un `LEEME.txt` que dice de qué guía sale cada uno. El
+`proyecto.json` dice la carpeta y qué programas recibe cada versión (una versión que no aparece no recibe ninguno):
+
+```json
+"codigos": { "carpeta": "Banda clasificadora", "versiones": { "practica": ["banda_nodo_banda", "banda_clasificador"] } }
+```
+
+Si se corrige un programa en una guía, se corrige también su `.ino` (no hace falta reiniciar). Otra carpeta con
+`CODIGOS_DIR` en el `.env`. Después de agregar `"codigos"` al `proyecto.json` hay que reiniciar el servidor.

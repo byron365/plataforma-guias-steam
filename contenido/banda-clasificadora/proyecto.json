@@ -8,6 +8,15 @@
   "stl": {
     "carpeta": "Banda clasificadora - STL para imprimir"
   },
+  "codigos": {
+    "carpeta": "Banda clasificadora",
+    "versiones": {
+      "practica": [
+        "banda_nodo_banda",
+        "banda_clasificador"
+      ]
+    }
+  },
   "versiones": [
     {
       "id": "completa",

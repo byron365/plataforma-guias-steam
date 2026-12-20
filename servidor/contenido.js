@@ -141,6 +141,11 @@ function obtenerProyecto(id) {
     app: datos.app && typeof datos.app.carpeta === 'string'
       ? { carpeta: datos.app.carpeta, versiones: Array.isArray(datos.app.versiones) ? datos.app.versiones : null }
       : null,
+    // Programas finales de Arduino en "Descargas": carpeta dentro de ..\Códigos finales y, por versión, sus programas
+    // ({ "carpeta": "Mini fútbol", "versiones": { "practica": ["futbol_marcador"] } })
+    codigos: datos.codigos && typeof datos.codigos.carpeta === 'string'
+      ? { carpeta: datos.codigos.carpeta, versiones: datos.codigos.versiones && typeof datos.codigos.versiones === 'object' ? datos.codigos.versiones : {} }
+      : null,
   };
 }
 
